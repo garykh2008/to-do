@@ -10,6 +10,8 @@ const windowControls = {
   minimize: (): void => ipcRenderer.send("window:minimize"),
   close: (): void => ipcRenderer.send("window:close"),
   show: (): void => ipcRenderer.send("window:show"),
+  getAlwaysOnTop: (): Promise<boolean> => ipcRenderer.invoke("window:get-always-on-top"),
+  setAlwaysOnTop: (value: boolean): Promise<boolean> => ipcRenderer.invoke("window:set-always-on-top", value),
 };
 
 type LocalStoreData = { lists: unknown[]; todos: unknown[] };

@@ -10,6 +10,9 @@ export interface WindowControlsBridge {
   minimize(): void;
   close(): void;
   show(): void;
+  getAlwaysOnTop(): Promise<boolean>;
+  /** 回傳套用後的狀態；設定會存檔，下次啟動沿用 */
+  setAlwaysOnTop(value: boolean): Promise<boolean>;
 }
 
 export interface LocalStoreData {

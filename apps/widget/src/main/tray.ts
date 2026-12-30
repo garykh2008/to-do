@@ -9,8 +9,18 @@ export function createTray(mainWindow: BrowserWindow): Tray {
   const tray = new Tray(icon);
   tray.setToolTip("TODO 小工具");
 
+  // 點系統匣圖示的當下視窗就會先失焦，所以不能直接用 isFocused() 判斷
+  // 「剛剛是不是正在用」，要看失焦是不是剛發生。
+  let lastBlurAt = 0;
+  mainWindow.on("blur", () => {
+    lastBlurAt = Date.now();
+  });
+
   function toggleWindow() {
-    if (mainWindow.isVisible()) {
+    // 沒有置頂時視窗可能只是被別的視窗蓋住，這時應該叫到最前面，而不是隱藏。
+    const wasInUse = mainWindow.isFocused() || Date.now() - lastBlurAt < 500;
+    const mayBeCovered = !mainWindow.isAlwaysOnTop() && !wasInUse;
+    if (mainWindow.isVisible() && !mayBeCovered) {
       mainWindow.hide();
     } else {
       mainWindow.show();

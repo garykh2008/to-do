@@ -6,6 +6,7 @@ import { resourcePath } from "./resourcePath";
 import { secureGetItem, secureRemoveItem, secureSetItem } from "./secureStore";
 import { localDataEngine } from "./localDataEngine";
 import { startLocalWebServer } from "./httpServer";
+import { loadWindowSettings, saveWindowSettings } from "./windowSettings";
 
 // 預設的 userData 路徑是依 app name 算的，兩個 build 變體不設定的話會共用同一個
 // package.json name（"widget"），本機模式的 todo-data.json 跟線上模式的 session token
@@ -24,6 +25,15 @@ if (!app.requestSingleInstanceLock()) {
 
 let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
+let alwaysOnTop = true;
+
+function applyAlwaysOnTop(): void {
+  if (alwaysOnTop) {
+    mainWindow?.setAlwaysOnTop(true, "screen-saver");
+  } else {
+    mainWindow?.setAlwaysOnTop(false);
+  }
+}
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -49,9 +59,10 @@ function createWindow(): void {
   // 的 z-order，害小工具被壓到最底層（看起來像「消失」，其實是被蓋住了）。
   // "screen-saver" 是 Electron 在 Windows 上會給到更高 z-order band 的層級，
   // 且在每次拿到 focus 時（例如使用者點擊小工具）重新宣告一次，把 topmost 搶回來。
-  mainWindow.setAlwaysOnTop(true, "screen-saver");
-  mainWindow.on("focus", () => mainWindow?.setAlwaysOnTop(true, "screen-saver"));
-  mainWindow.on("show", () => mainWindow?.setAlwaysOnTop(true, "screen-saver"));
+  // 使用者用標題列的圖釘關掉置頂時（alwaysOnTop = false）就不搶。
+  applyAlwaysOnTop();
+  mainWindow.on("focus", applyAlwaysOnTop);
+  mainWindow.on("show", applyAlwaysOnTop);
 
   mainWindow.on("close", (event) => {
     if (!isQuitting) {
@@ -69,12 +80,21 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  alwaysOnTop = loadWindowSettings().alwaysOnTop;
+
   ipcMain.handle("secure-store:get", (_event, key: string) => secureGetItem(key));
   ipcMain.handle("secure-store:set", (_event, key: string, value: string) => secureSetItem(key, value));
   ipcMain.handle("secure-store:remove", (_event, key: string) => secureRemoveItem(key));
 
   ipcMain.on("window:minimize", () => mainWindow?.minimize());
   ipcMain.on("window:close", () => mainWindow?.close());
+  ipcMain.handle("window:get-always-on-top", () => alwaysOnTop);
+  ipcMain.handle("window:set-always-on-top", (_event, value: boolean) => {
+    alwaysOnTop = value;
+    applyAlwaysOnTop();
+    saveWindowSettings({ alwaysOnTop });
+    return alwaysOnTop;
+  });
   ipcMain.on("window:show", () => {
     mainWindow?.show();
     mainWindow?.focus();

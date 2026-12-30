@@ -1,7 +1,14 @@
-import { HelpCircle, LogOut, Minus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { HelpCircle, LogOut, Minus, Pin, PinOff, X } from "lucide-react";
 import appIcon from "../assets/app-icon.png";
 
 export function TitleBar({ onHelp, onLogout }: { onHelp: () => void; onLogout?: () => void }) {
+  const [alwaysOnTop, setAlwaysOnTop] = useState(true);
+
+  useEffect(() => {
+    window.windowControls.getAlwaysOnTop().then(setAlwaysOnTop);
+  }, []);
+
   return (
     <div className="titlebar-drag flex h-9 shrink-0 items-center justify-between bg-white pl-3 pr-1.5">
       <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-500">
@@ -21,6 +28,18 @@ export function TitleBar({ onHelp, onLogout }: { onHelp: () => void; onLogout?: 
             <LogOut size={13} />
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => window.windowControls.setAlwaysOnTop(!alwaysOnTop).then(setAlwaysOnTop)}
+          className={`flex h-7 w-7 items-center justify-center rounded-md hover:bg-neutral-100 ${
+            alwaysOnTop ? "text-accent-600 hover:text-accent-700" : "text-neutral-400 hover:text-neutral-700"
+          }`}
+          aria-label="永遠置頂"
+          aria-pressed={alwaysOnTop}
+          title={alwaysOnTop ? "永遠置頂：開（點一下關閉）" : "永遠置頂：關（點一下開啟）"}
+        >
+          {alwaysOnTop ? <Pin size={13} /> : <PinOff size={13} />}
+        </button>
         <button
           type="button"
           onClick={onHelp}
