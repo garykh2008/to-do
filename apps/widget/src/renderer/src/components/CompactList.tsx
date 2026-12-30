@@ -205,6 +205,7 @@ function TodoRow({
             <button
               type="button"
               onClick={() => setTitleEditing(true)}
+              title={todo.title}
               className={`block w-full truncate text-left ${todo.is_completed ? "text-neutral-400 line-through" : ""}`}
             >
               {todo.title}
@@ -407,6 +408,7 @@ function TodoRow({
             <button
               type="button"
               onClick={() => setNotesEditing(true)}
+              title={todo.notes ?? undefined}
               className="w-full truncate rounded border border-neutral-200 bg-neutral-50 px-1.5 py-1 text-left text-[10px] whitespace-pre-line text-neutral-500 hover:border-neutral-300"
             >
               {todo.notes}

@@ -129,6 +129,7 @@ export function CalendarGrid() {
                 {visibleTodos.map((todo) => (
                   <span
                     key={todo.id}
+                    title={todo.title}
                     className={`w-full truncate rounded px-1 py-0.5 text-[10px] leading-tight ${
                       todo.is_completed ? "text-neutral-300 line-through" : "bg-accent-100 text-accent-700"
                     }`}

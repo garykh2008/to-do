@@ -192,6 +192,7 @@ export function TodoItem({
             <button
               type="button"
               onClick={() => setEditingTitle(true)}
+              title={todo.title}
               className={`min-w-[4rem] flex-1 truncate text-left text-sm ${todo.is_completed ? "text-neutral-400 line-through" : "text-neutral-800"}`}
             >
               {todo.title}
@@ -441,6 +442,7 @@ export function TodoItem({
             <button
               type="button"
               onClick={() => setNotesEditing(true)}
+              title={todo.notes ?? undefined}
               className="w-full max-w-sm truncate rounded-md border border-neutral-200 bg-neutral-50 px-2 py-1 text-left text-xs whitespace-pre-line text-neutral-600 hover:border-neutral-300"
             >
               {todo.notes}
